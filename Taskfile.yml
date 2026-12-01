@@ -265,6 +265,24 @@ tasks:
           WHERE datname LIKE 'test\_%' OR datname LIKE 'testdb\_%' \gexec
         SQL
 
+  db:reset:
+    desc: Drop the development database and create it again empty, as the first start of PostgreSQL left it, then apply the migrations, so the app opens on the setup again. Stop task dev first
+    deps: [services]
+    cmds:
+      # What postgres-roles in compose.yaml does for the database when the
+      # data directory is created, done again for the new one: the migration
+      # role owns it, and the superuser creates pg_stat_statements, which no
+      # migration can. The roles belong to the server and stay. FORCE ends
+      # the connections still open, such as those of the River panel.
+      - |
+        docker compose exec --no-TTY postgres psql --username postgres --no-psqlrc --quiet --set ON_ERROR_STOP=1 <<'SQL'
+        DROP DATABASE IF EXISTS forgespark WITH (FORCE);
+        CREATE DATABASE forgespark OWNER migration;
+        \connect forgespark
+        CREATE EXTENSION pg_stat_statements;
+        SQL
+      - task: migrate
+
   web:build:
     desc: Build the web app for the servers into apps/web/dist, with a Brotli copy beside each text file
     dir: apps/web
