@@ -137,6 +137,38 @@ tasks:
     cmds:
       - echo "The app opens at $APP_ORIGIN, through Caddy, which task services starts."
 
+  dev:fresh:
+    desc: Start the development database over, issue the setup code and start task dev, so the app opens on the setup. Everything in the development database is lost. Stop task dev first
+    cmds:
+      - task: db:reset
+      - task: issue-setup-code
+      - task: dev
+
+  dev:seeded:
+    desc: Start the development database over, fill it with the seed, tell how to log in as its administrator and start task dev, so the app opens on the login screen. Everything in the development database is lost. Stop task dev first
+    cmds:
+      - task: db:reset
+      - task: seed
+      - task: dev:credentials
+      - task: dev
+
+  dev:credentials:
+    desc: Tell how to log in as the administrator of the seed, in development
+    silent: true
+    cmds:
+      # The address is the one the seed derives from SEED_MAILBOX. Dex knows
+      # only the address of the default mailbox, with the fixed, fictitious
+      # password the README gives (compose.yaml), so the password is told
+      # only for that address and while the local login provider is on.
+      - |
+        email="${SEED_MAILBOX%@*}+admin@${SEED_MAILBOX#*@}"
+        echo "Log in at $APP_ORIGIN as the administrator of the seed, Ana Exemplo:"
+        echo "  E-mail:     $email"
+        if [ -n "$LOCAL_LOGIN_PROVIDER_KEY" ] && [ "$email" = "seed+admin@fabrica.example" ]; then
+          echo "  Password:   local-provider-admin, through the button \"$LOCAL_LOGIN_PROVIDER_DISPLAY_NAME\""
+        fi
+        echo "  Login code: in the e-mail Mailpit shows at http://localhost:$MAILPIT_PORT, once task dev runs"
+
   # Staging is turned on and off by hand, from the main checkout or a
   # worktree of it, by the tool of the environments (Servers in Environments
   # in CODING_STANDARDS.md). The token of the provider, HETZNER_TOKEN, comes

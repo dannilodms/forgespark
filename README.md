@@ -382,7 +382,7 @@ The app then leads to the login screen, which says the setup is concluded and th
 
 To skip the setup, run `task seed` in place of steps 6 and 7. It registers a fictitious consultancy, Fábrica Exemplo, and its administrator, Ana Exemplo, through the same use cases the setup runs, so the data obeys every rule, and the app opens on the login screen. Every run on an empty database creates the same data with the same identifiers, and a run on a database whose setup is concluded changes nothing. The administrator's e-mail is the mailbox of `SEED_MAILBOX` tagged `+admin`: `seed+admin@fabrica.example` with the value of `.env.example`. Nothing in the seed is real.
 
-To start over from an empty database, stop `task dev` and run `task db:reset`, then step 5 again, and either steps 6 and 7 for the setup or `task seed` for the fictitious consultancy. The files and the e-mails of before stay in Garage and in Mailpit; the worker removes those files a day later, since no record names them.
+To start over from an empty database, stop `task dev` and run `task db:reset`, then step 5 again, and either steps 6 and 7 for the setup or `task seed` for the fictitious consultancy. The files and the e-mails of before stay in Garage and in Mailpit; the worker removes those files a day later, since no record names them. `task dev:fresh` and `task dev:seeded` do each of the two in one command: both run `task db:reset` and end in `task dev`, the first after issuing the setup code, the second after the seed, and it prints the e-mail and the password of the administrator below.
 
 The browser reaches everything through Caddy, at one address, `http://localhost`: the app, and the API under `/api`. The file storage has a host name of its own, `http://files.localhost`, where the browser sends an image to a URL the API signed; Garage accepts it from the origin of the app only. Nothing is configured by hand: the values of `.env.example` work as they are with Docker Desktop. With Docker Engine on Linux, Caddy reaches the API and Vite only when they listen on every interface: write `API_LISTEN_ADDRESS=0.0.0.0:8080` and `WEB_LISTEN_HOST=0.0.0.0` in a `.env`. When port 80 is taken, change `CADDY_PORT` there and add the port to `APP_ORIGIN` and to `FILE_STORAGE_PUBLIC_URL`.
 
@@ -415,6 +415,9 @@ The commands, run from the repository root:
 | `task api:image` | Builds the image of the API, `forgespark-api:servers`, which the servers run with each command of the binary, and publishes nothing. The pipeline runs it on every pull request |
 | `task caddy:image` | Builds the web app with `task web:build`, then the Caddy image of the servers with the app inside, `forgespark-caddy:servers`, and publishes nothing. The pipeline runs it on every pull request |
 | `task dev` | Starts the API, the worker and Vite together. The app opens at `http://localhost`, through Caddy |
+| `task dev:fresh` | Runs `task db:reset`, `task issue-setup-code` and `task dev`, so the app opens on the setup with its code printed. Everything in the development database is lost. Stop `task dev` first |
+| `task dev:seeded` | Runs `task db:reset`, `task seed`, `task dev:credentials` and `task dev`, so the app opens on the login screen. Everything in the development database is lost. Stop `task dev` first |
+| `task dev:credentials` | Tells how to log in as the administrator of the seed: the e-mail, the password of the local login provider, and where Mailpit shows the login code |
 | `task api` | Starts the API alone, at `http://127.0.0.1:8080` |
 | `task worker` | Starts the worker alone, which runs the jobs of the development database. It stops at once when a migration is pending |
 | `task web` | Starts Vite alone, at port 5173, behind Caddy |
