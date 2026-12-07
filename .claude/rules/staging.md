@@ -13,13 +13,14 @@ Apply proactively — without the maintainer having to ask.
 ## The question
 
 1. Ask it with AskUserQuestion, in Portuguese, the recommended answer first and marked "(Recomendado)". It is the question that asks to push and open the pull request; commits still follow the user rule `~/.claude/rules/no-unsolicited-commits.md`.
-2. Recommend "without staging" for a pull request that changes only documents, as the job `changes` of `.github/workflows/ci.yml` judges them, and "with staging" for any other.
-3. The answer "with staging" carries the hourly price of the staging server, read today as [provider-cost-approval](provider-cost-approval.md) says; this question is the approval that rule asks for.
+2. Recommend "with staging" for a pull request that changes what a screen shows (`apps/web`) or how the servers are published (`deploy/`), and "without staging" for any other: staging is where the maintainer looks at a change, and a pull request without it is reviewed and merged by agents ([reviewed-merge](reviewed-merge.md)).
+3. The answer "without staging" says what it approves: the review, its fix commits and the merge, which publishes to production. For a pull request only the maintainer merges, as [reviewed-merge](reviewed-merge.md) lists them, it says instead: "um agente revisa, e o merge fica com você, porque <motivo>".
+4. The answer "with staging" carries the hourly price of the staging server, read today as [provider-cost-approval](provider-cost-approval.md) says; this question is the approval that rule asks for.
 
 ```text
 Abrir o pull request de <branch> para <base>?
-- Abrir e publicar na homologação (Recomendado): liga a homologação, faz o push e abre o pull request com o rótulo staging. A homologação custa <preço por hora> até ser desligada (preço lido em <link>, em <data>); se já mostra outro pull request, ele perde o rótulo.
-- Abrir sem homologação: faz o push e abre o pull request sem o rótulo.
+- Abrir e publicar na homologação (Recomendado): liga a homologação, faz o push e abre o pull request com o rótulo staging; você revisa e faz o merge. A homologação custa <preço por hora> até ser desligada (preço lido em <link>, em <data>); se já mostra outro pull request, ele perde o rótulo.
+- Abrir sem homologação: faz o push e abre o pull request sem o rótulo. Um agente revisor revisa, eu faço os commits de correção que a revisão pedir e, com a revisão aprovada e as verificações passando, faço o merge, que publica em produção.
 - Não abrir: não faz o push nem abre o pull request.
 ```
 
@@ -36,7 +37,7 @@ Abrir o pull request de <branch> para <base>?
 
 ## Without staging
 
-Push, and open the pull request with `STAGING_QUESTION=without gh pr create`, without the label.
+Push, and open the pull request with `STAGING_QUESTION=without gh pr create`, without the label. Then follow [reviewed-merge](reviewed-merge.md): the review, and the merge when it is the agent's.
 
 ## Ending staging
 
