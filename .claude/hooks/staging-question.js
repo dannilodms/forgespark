@@ -8,7 +8,9 @@
 //   STAGING_QUESTION=without gh pr create ...                   (Bash)
 //   $env:STAGING_QUESTION='with'; gh pr create --label staging  (PowerShell)
 // "with" must carry the label staging and "without" must not.
-// Any other command, or a pull request of another repository, passes untouched.
+// Any other command, or a pull request of another repository, passes untouched,
+// and so does a command that only quotes `gh pr create` in the text of a
+// here-document.
 
 // The repository was renamed from software-factory-manager to forgespark on
 // 2026-11-25; GitHub still answers to the old name, so both are matched.
@@ -27,6 +29,14 @@ function repositoryPaths() {
   }
   const drive = /^([a-z]):\//.exec(project);
   return drive ? [project, `/${drive[1]}/${project.slice(3)}`] : [project];
+}
+
+// withoutHeredocs drops the text of every here-document of a command, and
+// keeps the line that opens it. The text of a pull request or of a commit
+// message, written to a file this way, may quote a command that this hook
+// guards, and quoting one runs nothing.
+function withoutHeredocs(command) {
+  return String(command).replace(/(<<-?[ \t]*(["']?)([A-Za-z_]\w*)\2[^\n]*)\n[\s\S]*?\n[ \t]*\3[ \t]*(?=\n|$)/g, "$1");
 }
 
 function opensPullRequest(command) {
@@ -66,8 +76,9 @@ function deny(reason) {
 const rule = ".claude/rules/staging.md";
 
 function judge(input) {
-  const command = (input.tool_input && input.tool_input.command) || "";
-  if (!opensPullRequest(command) || !inRepository(command, input.cwd)) {
+  const whole = (input.tool_input && input.tool_input.command) || "";
+  const command = withoutHeredocs(whole);
+  if (!opensPullRequest(command) || !inRepository(whole, input.cwd)) {
     return;
   }
   const answer = declaredAnswer(command);
