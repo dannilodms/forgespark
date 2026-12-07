@@ -39,6 +39,25 @@ test("a merge on the line that opens a here-document is still refused", () => {
   assert.equal(decision("reviewed-merge.js", "gh pr merge 29 --squash --body-file - <<EOF\ntext\nEOF"), "deny");
 });
 
+test("a merge run after an empty here-document is still refused", () => {
+  const command = "cat > a <<EOF\nEOF\ngh pr merge 29 --squash\ncat > b <<EOF\ntext\nEOF";
+  assert.equal(decision("reviewed-merge.js", command), "deny");
+});
+
+test("a merge run after a here-string is still refused", () => {
+  const command = "cat <<<EOF\ngh pr merge 29 --squash\ncat > b <<EOF\ntext\nEOF";
+  assert.equal(decision("reviewed-merge.js", command), "deny");
+});
+
+test("a merge quoted in a here-document whose lines end in CRLF is left alone", () => {
+  assert.equal(decision("reviewed-merge.js", quotedInAHeredoc("gh pr merge 30 --squash").replaceAll("\n", "\r\n")), "");
+});
+
+test("gh pr create run after an empty here-document is still refused", () => {
+  const command = "cat > a <<EOF\nEOF\ngh pr create --title x\ncat > b <<EOF\ntext\nEOF";
+  assert.equal(decision("staging-question.js", command), "deny");
+});
+
 test("a pull request opened without the answer to the staging question is refused", () => {
   assert.equal(decision("staging-question.js", "gh pr create --title x"), "deny");
 });

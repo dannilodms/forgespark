@@ -53,9 +53,10 @@ function repositoryPaths() {
 // withoutHeredocs drops the text of every here-document of a command, and
 // keeps the line that opens it. The text of a pull request or of a commit
 // message, written to a file this way, may quote a command that this hook
-// guards, and quoting one runs nothing.
+// guards, and quoting one runs nothing. A here-document may be empty, its
+// lines may end in CRLF, and `<<<` opens a here-string, which has no text.
 function withoutHeredocs(command) {
-  return String(command).replace(/(<<-?[ \t]*(["']?)([A-Za-z_]\w*)\2[^\n]*)\n[\s\S]*?\n[ \t]*\3[ \t]*(?=\n|$)/g, "$1");
+  return String(command).replace(/((?<!<)<<-?[ \t]*(["']?)([A-Za-z_]\w*)\2[^\n]*)(?:\n[\s\S]*?)??\n[ \t]*\3[ \t\r]*(?=\n|$)/g, "$1");
 }
 
 function mergesPullRequest(command) {
