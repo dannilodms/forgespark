@@ -24,6 +24,13 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/staging-question.js\"",
             "timeout": 10,
             "statusMessage": "Checking the staging question"
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/reviewed-merge.js\"",
+            "timeout": 30,
+            "statusMessage": "Checking the review before the merge"
           }
         ]
       }

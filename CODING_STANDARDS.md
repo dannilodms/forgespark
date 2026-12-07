@@ -733,7 +733,7 @@ How a change reaches `main` and the servers. The repository is public, which set
 ### Flow
 
 - **Every change is a pull request.** A short branch, a pull request, a squash merge. `main` accepts no direct push and merges only with the checks passing.
-- **The maintainer merges.** An agent opens the branch and the pull request with `gh` when asked. Nothing merges by itself.
+- **Who merges.** An agent opens the branch and the pull request with `gh` when asked. A pull request opened with staging is reviewed and merged by the maintainer. One opened without it is reviewed by a second agent, which did not write it and posts its report on the pull request, and is merged by the agent that opened it once the report approves the head commit and the checks pass (ADR-0028). The maintainer still merges a pull request that changes `.github/`, `.claude/`, `apps/api/migrations/`, `VERSION` or `CHANGELOG.md`, one that creates a cost at a provider or needs a value set by hand in production, and one the reviewer has not approved after three reviews. `.claude/rules/reviewed-merge.md` gives the steps, and `.claude/hooks/reviewed-merge.js` refuses a merge by an agent that does not meet them.
 - **Staging is offered.** The question that asks to open a pull request also asks whether it goes to staging. When it does, the agent turns staging on first and opens the pull request with the label only once staging is on; it turns staging off only when the maintainer says so (ADR-0019).
 - **A merge publishes.** A merge into `main` is published to production once the checks pass on `main`.
 
