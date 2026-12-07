@@ -281,7 +281,7 @@ Significant, hard-to-reverse decisions are recorded as ADRs (Architecture Decisi
 | Go | 1.27.4 | [go.dev/dl](https://go.dev/dl/) |
 | Vite+ (manages Node.js and pnpm) | 1.6.0 | [viteplus.dev](https://viteplus.dev/) |
 | Task | 3.54.0 | [taskfile.dev](https://taskfile.dev/installation/) |
-| GitHub CLI | 2.104.0 | [cli.github.com](https://cli.github.com/). To open pull requests and read the pipeline, and to turn staging on and off, logged in as the maintainer (`gh auth login`) with the token whose permissions are in [`docs/providers.md`](docs/providers.md#github) |
+| GitHub CLI | 2.104.0 | [cli.github.com](https://cli.github.com/). To open, comment on and merge pull requests and read the pipeline, and to turn staging on and off, logged in as the maintainer (`gh auth login`) with the token whose permissions are in [`docs/providers.md`](docs/providers.md#github) |
 
 Each minimum is the version in use on the maintainer's machine, recorded in [`docs/machine-tools.yaml`](docs/machine-tools.yaml). No earlier version has been tried. Git clones the repository.
 
