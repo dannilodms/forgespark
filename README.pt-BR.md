@@ -281,7 +281,7 @@ As decisões relevantes e difíceis de reverter são registradas como ADRs (Arch
 | Go | 1.27.4 | [go.dev/dl](https://go.dev/dl/) |
 | Vite+ (gerencia Node.js e pnpm) | 1.6.0 | [viteplus.dev](https://viteplus.dev/) |
 | Task | 3.54.0 | [taskfile.dev](https://taskfile.dev/installation/) |
-| GitHub CLI | 2.104.0 | [cli.github.com](https://cli.github.com/). Para abrir pull requests e consultar a pipeline, e para ligar e desligar a homologação, logado como o mantenedor (`gh auth login`) com o token cujas permissões estão no [`docs/providers.md`](docs/providers.md#github) |
+| GitHub CLI | 2.104.0 | [cli.github.com](https://cli.github.com/). Para abrir, comentar e fazer o merge de pull requests e consultar a pipeline, e para ligar e desligar a homologação, logado como o mantenedor (`gh auth login`) com o token cujas permissões estão no [`docs/providers.md`](docs/providers.md#github) |
 
 Cada mínimo é a versão em uso na máquina do mantenedor, registrada em [`docs/machine-tools.yaml`](docs/machine-tools.yaml). Nenhuma versão anterior foi testada. O Git clona o repositório.
 
