@@ -237,7 +237,8 @@ configs:
   # What only a superuser can do, done when the data directory is created:
   # the two roles of ADR-0015, the database handed to the migration role, and
   # pg_stat_statements, which is not a trusted extension. Everything after
-  # this is a migration.
+  # this is a migration. `task db:reset` does again what this does for the
+  # database, so a change to that part changes the target too.
   postgres-roles:
     content: |
       \getenv migration_password POSTGRES_MIGRATION_PASSWORD
