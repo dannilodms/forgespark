@@ -3,6 +3,7 @@ package sshclient_test
 import (
 	"context"
 	"crypto/ed25519"
+	"sync"
 	"testing"
 	"time"
 
@@ -104,6 +105,50 @@ func TestAServerWithAnotherHostKeyIsRefusedBeforeTheDeployKeyIsOffered(t *testin
 	assert.Contains(t, err.Error(), "was not ready in time")
 	assert.Zero(t, server.Offered(), "the deploy key is never offered to a server that answers with another host key")
 	assert.Empty(t, server.Commands())
+}
+
+// reachedDeadline is a context whose deadline the test moves to the present
+// while the context is not done yet: the moment in which a connection has
+// already timed out on the deadline and the context has not reported its end.
+type reachedDeadline struct {
+	context.Context
+
+	mu       sync.Mutex
+	deadline time.Time
+}
+
+func (c *reachedDeadline) Deadline() (time.Time, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.deadline, true
+}
+
+func (c *reachedDeadline) reach() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.deadline = time.Now()
+}
+
+func TestAConnectionThatTimesOutOnTheDeadlineDoesNotReplaceTheReason(t *testing.T) {
+	t.Parallel()
+	server, target := aServer(t)
+	target.HostKey = newSigner(t).PublicKey()
+	done, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	ctx := &reachedDeadline{Context: done, deadline: time.Now().Add(time.Minute)}
+	go func() {
+		// The first attempt has given its reason. From here every attempt
+		// times out as it connects, and the context ends only later.
+		server.WaitForClients(2)
+		ctx.reach()
+		time.Sleep(200 * time.Millisecond)
+		cancel()
+	}()
+
+	err := quickly().Wait(ctx, target)
+
+	require.ErrorIs(t, err, sshclient.ErrOtherHostKey)
+	assert.Contains(t, err.Error(), "was not ready in time")
 }
 
 func TestAFailedCloudInitEndsTheWaitAtOnce(t *testing.T) {
