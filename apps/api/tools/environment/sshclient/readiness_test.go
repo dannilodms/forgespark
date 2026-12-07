@@ -88,8 +88,15 @@ func TestAServerWithAnotherHostKeyIsRefusedBeforeTheDeployKeyIsOffered(t *testin
 	t.Parallel()
 	server, target := aServer(t)
 	target.HostKey = newSigner(t).PublicKey()
-	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	// The wait is ended while it tries a second time, so that the first
+	// attempt, however long it took, has given its reason. The timeout only
+	// keeps a broken wait from running forever.
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
+	go func() {
+		server.WaitForClients(2)
+		cancel()
+	}()
 
 	err := quickly().Wait(ctx, target)
 

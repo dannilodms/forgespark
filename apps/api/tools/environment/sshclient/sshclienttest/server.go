@@ -34,6 +34,8 @@ type Server struct {
 	listener   net.Listener
 
 	mu       sync.Mutex
+	arrived  *sync.Cond
+	clients  int
 	statuses map[string]uint32
 	outputs  map[string]output
 	commands []Command
@@ -57,6 +59,7 @@ func NewServer(t testing.TB, hostKey ssh.Signer, user string, authorized ssh.Pub
 		statuses:   map[string]uint32{},
 		outputs:    map[string]output{},
 	}
+	server.arrived = sync.NewCond(&server.mu)
 	server.config = &ssh.ServerConfig{PublicKeyCallback: server.login}
 	server.config.AddHostKey(hostKey)
 	t.Cleanup(func() { listener.Close() })
@@ -98,6 +101,16 @@ func (s *Server) Commands() []Command {
 	return slices.Clone(s.commands)
 }
 
+// WaitForClients returns once that many clients have connected, whether or
+// not they went on to log in.
+func (s *Server) WaitForClients(count int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for s.clients < count {
+		s.arrived.Wait()
+	}
+}
+
 // Offered tells how many times a client offered a key to log in.
 func (s *Server) Offered() int {
 	s.mu.Lock()
@@ -122,6 +135,10 @@ func (s *Server) login(metadata ssh.ConnMetadata, key ssh.PublicKey) (*ssh.Permi
 // accept takes clients until the listener is closed.
 func (s *Server) accept() {
 	for connection, err := s.listener.Accept(); err == nil; connection, err = s.listener.Accept() {
+		s.mu.Lock()
+		s.clients++
+		s.mu.Unlock()
+		s.arrived.Broadcast()
 		go s.serve(connection)
 	}
 }

@@ -80,9 +80,14 @@ func (r Readiness) try(ctx context.Context, target Target) (bool, error) {
 	return true, nil
 }
 
-// unlessCut drops an error that the end of the context caused.
+// unlessCut drops an error that the end of the context caused. A connection
+// gets the deadline of the context and may time out a moment before the
+// context reports its end, so a deadline that has passed counts as the end.
 func unlessCut(ctx context.Context, err error) error {
 	if ctx.Err() != nil {
+		return nil
+	}
+	if deadline, ok := ctx.Deadline(); ok && !time.Now().Before(deadline) {
 		return nil
 	}
 	return err
